@@ -76,7 +76,7 @@ impl App {
     ) -> Self {
         let scale_factor = terminal_height as f32 / terminal_width as f32;
         let font_scale_factor = 2.0;
-        let width = 200.0;
+        let width = terminal_width as f32;
         let height = width * scale_factor * font_scale_factor;
 
         let mut points = Vec::new();
