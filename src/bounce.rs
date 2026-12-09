@@ -60,6 +60,7 @@ pub struct App {
     z_rotation_speed: f64,
     pos: DVec2,
     direction: DVec2,
+    color: u8,
 }
 
 impl App {
@@ -100,7 +101,8 @@ impl App {
             y_rotation_speed,
             z_rotation_speed,
             pos: DVec2::ZERO,
-            direction: DVec2::new(0.3, 0.5),
+            direction: DVec2::new(0.3, 0.5).normalize() * 0.3,
+            color: 1,
         }
     }
 
@@ -126,9 +128,11 @@ impl App {
                 self.tick_count += 1;
                 if self.pos.x.abs() > (self.playground.right() as f64 * 0.5 - 3.0) {
                     self.direction.x = -self.direction.x;
+                    self.color = 1 + (self.color % 15);
                 }
                 if self.pos.y.abs() > (self.playground.bottom() as f64 * 0.5 - 3.0) {
                     self.direction.y = -self.direction.y;
+                    self.color = 1 + (self.color % 15);
                 }
                 self.pos += self.direction;
             }
@@ -186,7 +190,7 @@ impl App {
 
                     let p0 = line_points[0];
                     let p1 = line_points[1];
-                    let line = Line::new(p0.x, p0.y, p1.x, p1.y, Color::Indexed(1));
+                    let line = Line::new(p0.x, p0.y, p1.x, p1.y, Color::Indexed(self.color));
                     ctx.draw(&line);
                 }
             })
