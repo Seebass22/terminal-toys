@@ -58,6 +58,8 @@ pub struct App {
     x_rotation_speed: f64,
     y_rotation_speed: f64,
     z_rotation_speed: f64,
+    pos: DVec2,
+    direction: DVec2,
 }
 
 impl App {
@@ -97,6 +99,8 @@ impl App {
             x_rotation_speed,
             y_rotation_speed,
             z_rotation_speed,
+            pos: DVec2::ZERO,
+            direction: DVec2::new(0.3, 0.5),
         }
     }
 
@@ -120,6 +124,13 @@ impl App {
             if last_tick.elapsed() >= tick_rate {
                 last_tick = Instant::now();
                 self.tick_count += 1;
+                if self.pos.x.abs() > (self.playground.right() as f64 * 0.5 - 3.0) {
+                    self.direction.x = -self.direction.x;
+                }
+                if self.pos.y.abs() > (self.playground.bottom() as f64 * 0.5 - 3.0) {
+                    self.direction.y = -self.direction.y;
+                }
+                self.pos += self.direction;
             }
         }
         Ok(())
@@ -153,7 +164,6 @@ impl App {
             .marker(self.marker)
             .paint(|ctx| {
                 let t = self.tick_count as f64 * 0.01;
-                let mut c: u16 = 0;
                 for win in self.points.windows(5) {
                     let mut line_points: [DVec2; 5] = [DVec2::ZERO; 5];
                     for (i, point) in win.iter().enumerate() {
@@ -163,26 +173,20 @@ impl App {
                             .rotate_z(t * self.z_rotation_speed);
 
                         if self.orthographic {
-                            line_points[i] =
-                                modified_point.to_screen_position_orthographic(self.playground);
+                            line_points[i] = modified_point
+                                .to_screen_position_orthographic(self.playground)
+                                + self.pos;
                         } else {
                             modified_point += 30.0 * DVec3::Z;
-                            line_points[i] =
-                                modified_point.to_screen_position(self.playground, self.val);
+                            line_points[i] = modified_point
+                                .to_screen_position(self.playground, self.val)
+                                + self.pos;
                         }
                     }
 
                     let p0 = line_points[0];
                     let p1 = line_points[1];
-                    let original_p0 = win[0];
-                    let original_p1 = win[1];
-
-                    if original_p0.distance(original_p1) > 2.0 {
-                        c += 1;
-                        continue;
-                    }
-                    let color = c.rem_euclid(15) as u8 + 1;
-                    let line = Line::new(p0.x, p0.y, p1.x, p1.y, Color::Indexed(color));
+                    let line = Line::new(p0.x, p0.y, p1.x, p1.y, Color::Indexed(1));
                     ctx.draw(&line);
                 }
             })
