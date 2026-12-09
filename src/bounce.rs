@@ -126,11 +126,11 @@ impl App {
             if last_tick.elapsed() >= tick_rate {
                 last_tick = Instant::now();
                 self.tick_count += 1;
-                if self.pos.x.abs() > (self.playground.right() as f64 * 0.5 - 3.0) {
+                if self.pos.x.abs() > (self.playground.right() as f64 * 0.5 - 4.0) {
                     self.direction.x = -self.direction.x;
                     self.color = 1 + (self.color % 15);
                 }
-                if self.pos.y.abs() > (self.playground.bottom() as f64 * 0.5 - 3.0) {
+                if self.pos.y.abs() > (self.playground.bottom() as f64 * 0.5 - 4.0) {
                     self.direction.y = -self.direction.y;
                     self.color = 1 + (self.color % 15);
                 }
